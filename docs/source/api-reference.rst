@@ -35,7 +35,8 @@ Frequently used methods include:
 ------------------------------
 
 Captures the inputs, outputs, environment, identity, and provenance associated
-with one analysis run.
+with one analysis run. The :doc:`user-guide-pages/analysis-tracker` tutorial
+shows how to track a function and inspect its output.
 
 ``FAIRLinked.AnalysisGroup``
 ----------------------------

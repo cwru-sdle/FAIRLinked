@@ -16,6 +16,7 @@ Section Navigation
    user-guide-pages/quickstart
    user-guide-pages/datatype-properties
    user-guide-pages/creating-entities
+   user-guide-pages/analysis-tracker
 
 Choose a workflow
 =================
@@ -157,5 +158,8 @@ classes are available from the top-level package:
 .. code-block:: python
 
    from FAIRLinked import AnalysisGroup, AnalysisTracker
+
+Follow the :doc:`user-guide-pages/analysis-tracker` tutorial to track a small
+Python analysis and read its JSON-LD record.
 
 Continue to the :doc:`api-reference` for a compact map of the public package.
