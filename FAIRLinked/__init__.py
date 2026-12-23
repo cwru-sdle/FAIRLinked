@@ -1,5 +1,5 @@
 
-__version__ = "0.3.3.22"
+__version__ = "0.3.3.23"
 
 from .RDFTableConversion import MatDatSciDf, AnalysisGroup, AnalysisTracker
 
