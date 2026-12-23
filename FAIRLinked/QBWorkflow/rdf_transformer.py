@@ -16,6 +16,7 @@ except ImportError:
     QB = Namespace('http://purl.org/linked-data/cube#')
 
 from rdflib.namespace import SKOS
+from FAIRLinked.namespaces import MDS
 from FAIRLinked.QBWorkflow.input_handler import get_approved_id_columns, get_identifiers,  get_row_identifier_columns
 
 # =============================================================================
@@ -678,7 +679,6 @@ def create_observation_2(row: pd.Series,
     for prefix, namespace in ns_map.items():
         row_graph.bind(prefix, namespace)
 
-    MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
     QUDT = Namespace("http://qudt.org/schema/qudt/")
     UNIT = Namespace("http://qudt.org/vocab/unit/")
     QK = Namespace("http://qudt.org/vocab/quantitykind/")

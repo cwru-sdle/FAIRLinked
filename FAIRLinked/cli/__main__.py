@@ -3,6 +3,7 @@ import argparse
 import ast
 
 # Import your subpackage entry functions
+from FAIRLinked.namespaces import MDS
 from FAIRLinked.InterfaceMDS import add_term_to_ontology, term_search_general, domain_subdomain_viewer, domain_subdomain_directory, domain_subdomain_dir_interface, fuzzy_search_interface, filter_interface
 from FAIRLinked.RDFTableConversion import extract_data_from_csv, extract_from_folder, jsonld_directory_to_csv, jsonld_temp_gen_interface, extract_data_from_csv_interface
 from FAIRLinked.QBWorkflow import rdf_data_cube_workflow_start
@@ -170,7 +171,7 @@ def main():
         )
     data_extract_parser.add_argument("-base",
         "--base_uri",
-        default="https://cwrusdle.bitbucket.io/mds/",
+        default=str(MDS),
         help="(Optional) Base URI used to construct subject and object URIs"
     )
 

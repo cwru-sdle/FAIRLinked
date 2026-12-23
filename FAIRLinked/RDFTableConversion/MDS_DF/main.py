@@ -15,6 +15,7 @@ from rdflib.namespace import RDF, SKOS, OWL, RDFS, DCTERMS
 from urllib.parse import quote
 import traceback
 import requests
+from FAIRLinked.namespaces import LEGACY_MDS, MDS
 from ...InterfaceMDS.load_mds_ontology import load_mds_ontology_graph
 from typing import Optional, List, Union
 from .utility import (
@@ -106,7 +107,7 @@ class MatDatSciDf:
                 df_name: Optional[str] = None,
                 metadata_rows: Optional[bool] = False,
                 ontology_graph: Optional[Graph] = None, 
-                base_uri="https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#",
+                base_uri=str(MDS),
                 local_unit_file: Optional[bool] = True,
                 infer_relations: bool = False):
         """
@@ -174,7 +175,7 @@ class MatDatSciDf:
         self.base_uri = base_uri
         self.infer_relations = infer_relations
 
-        self.MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
+        self.MDS = MDS
         self.ontology.bind("mds", self.MDS, override=True)
 
         if not metadata_template or metadata_template == {}:
@@ -302,14 +303,14 @@ class MatDatSciDf:
             if alt_label and rdf_type:
                 rdf_type_str = str(rdf_type).strip()
                 if rdf_type_str.startswith("mds:"):
-                    type_uri = URIRef("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#" + rdf_type_str.split(":", 1)[1])
+                    type_uri = MDS[rdf_type_str.split(":", 1)[1]]
                 elif "://" in rdf_type_str:
                     type_uri = URIRef(rdf_type_str)
                 else:
                     try:
                         type_uri = ontology.namespace_manager.expand_curie(rdf_type_str)
                     except Exception:
-                        type_uri = URIRef("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#" + rdf_type_str)
+                        type_uri = MDS[rdf_type_str]
                 col_to_type[alt_label] = type_uri
 
         relation_dict = {}
@@ -789,16 +790,16 @@ class MatDatSciDf:
 
         # Force 'mds' namespace to exist and point to the clean URI
         bindings_dict = {prefix: str(namespace) for prefix, namespace in ontology_graph.namespaces()}
-        bindings_dict["mds"] = "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#"
+        bindings_dict["mds"] = str(MDS)
 
         matched_log = []
         unmatched_log = []
-        bindings = {"mds": "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#"}
+        bindings = {"mds": str(MDS)}
 
         jsonld = {
             "@context": {
                 "qudt": "http://qudt.org/schema/qudt/",
-                "mds": "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#",
+                "mds": str(MDS),
                 "skos": "http://www.w3.org/2004/02/skos/core#",
                 "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", 
                 "rdfs": "http://www.w3.org/2000/01/rdf-schema#", 
@@ -833,7 +834,7 @@ class MatDatSciDf:
                 
                 if iri_str:
                     # Force 'mds' prefix for any match coming from your MDS ontology
-                    if "MDS_Onto" in iri_str or "cwrusdle" in iri_str:
+                    if iri_str.startswith(str(MDS)):
                         binding = "mds"
                     else:
                         last_slash = iri_str.rfind("/")
@@ -851,7 +852,7 @@ class MatDatSciDf:
 
                     # Add binding to context
                     if binding not in bindings:
-                        bindings[binding] = bindings_dict.get(binding, "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
+                        bindings[binding] = bindings_dict.get(binding, str(MDS))
 
                     definition = str(match["definition"]) if match else "Definition not available"
                     study_stage = match["study_stage"][0].value if (match and match.get("study_stage")) else "Study stage information not available"
@@ -943,7 +944,7 @@ class MatDatSciDf:
                 binding = "mds"
 
             if binding not in bindings:
-                bindings[binding] = bindings_dict.get(binding, "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
+                bindings[binding] = bindings_dict.get(binding, str(MDS))
 
             entry = {
                 "@id": f"{binding}:{iri_fragment}",
@@ -1117,7 +1118,7 @@ class MatDatSciDf:
             "": "UNK"
         }
 
-        rowpredicate = URIRef("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#row")
+        rowpredicate = MDS.row
 
         # Check and normalize the license before creating per-file instances.
         if not license:
@@ -1197,7 +1198,7 @@ class MatDatSciDf:
                     raw_type = str(item["@type"]).strip()
     
                     if "://" in raw_type:
-                        # Full IRI (e.g., "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#ShearRate")
+                        # Full IRI (e.g., "https://w3id.org/mds#ShearRate")
                         localname = raw_type.split("/")[-1].split("#")[-1]
                     elif ":" in raw_type:
                         # CURIE (e.g., "mds:ShearRate")
@@ -1263,7 +1264,6 @@ class MatDatSciDf:
                 g.parse(data=json.dumps(jsonld_data), format="json-ld")
                 
                 QUDT = Namespace("http://qudt.org/schema/qudt/")
-                MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
                 OBO = Namespace("http://purl.obolibrary.org/obo/")
                 
                 g.bind("mds", MDS, override=True)
@@ -1292,11 +1292,11 @@ class MatDatSciDf:
 
                 # Each output file is a distinct instance of mds:LinkedData. Its
                 # generated filename is also used as the instance identifier.
-                mds_namespace = Namespace(base_uri)
+                instance_namespace = Namespace(base_uri)
                 output_filename = f"{full_row_key}.jsonld"
                 linked_data_id = quote(output_filename, safe="._-")
-                linked_data_uri = mds_namespace[f"LinkedData.{linked_data_id}"]
-                g.add((linked_data_uri, RDF.type, mds_namespace.LinkedData))
+                linked_data_uri = instance_namespace[f"LinkedData.{linked_data_id}"]
+                g.add((linked_data_uri, RDF.type, MDS.LinkedData))
                 g.add((linked_data_uri, DCTERMS.license, license_uri))
 
                 # ==========================================
@@ -1483,9 +1483,9 @@ class MatDatSciDf:
 
         output_filename = os.path.basename(output_path)
         linked_data_id = quote(output_filename, safe="._-")
-        mds_namespace = Namespace(self.base_uri)
-        linked_data_uri = mds_namespace[f"LinkedData.{linked_data_id}"]
-        master_graph.add((linked_data_uri, RDF.type, mds_namespace.LinkedData))
+        instance_namespace = Namespace(self.base_uri)
+        linked_data_uri = instance_namespace[f"LinkedData.{linked_data_id}"]
+        master_graph.add((linked_data_uri, RDF.type, MDS.LinkedData))
         master_graph.add((linked_data_uri, DCTERMS.license, license_uri))
 
         if license and write_files:
@@ -1521,7 +1521,7 @@ class MatDatSciDf:
                      data_relations_dict: Optional[dict] = None,
                      df_name: str = "Imported_RDF_Data",
                      ontology_graph: Optional[Graph] = None,
-                     base_uri: str = "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#"):
+                     base_uri: str = str(MDS)):
         """
         Factory method to reconstruct a MatDatSciDf instance and validate semantic integrity 
         from a directory of RDF files.
@@ -1542,7 +1542,7 @@ class MatDatSciDf:
             ontology_graph (rdflib.Graph, optional): A reference ontology used to resolve 
                 labels and CURIEs during validation.
             base_uri (str, optional): The base URI used for semantic subject identification. 
-                Defaults to "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#".
+                Defaults to "https://w3id.org/mds#".
 
         Returns:
             MatDatSciDf: A fully initialized and validated instance containing the 
@@ -1565,7 +1565,6 @@ class MatDatSciDf:
             ".nt": "nt", ".rdf": "xml", ".xml": "xml"
         }
         
-        MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
         QUDT = Namespace("http://qudt.org/schema/qudt/")
         UNIT = Namespace("https://qudt.org/vocab/unit/")
         SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
@@ -1590,7 +1589,7 @@ class MatDatSciDf:
         # Standard context for reconstruction
         reconstructed_context = {
             "qudt": "http://qudt.org/schema/qudt/",
-            "mds": "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#",
+            "mds": str(MDS),
             "skos": "http://www.w3.org/2004/02/skos/core#",
             "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", 
             "rdfs": "http://www.w3.org/2000/01/rdf-schema#", 
@@ -1684,7 +1683,9 @@ class MatDatSciDf:
                                 "skos:altLabel": label,
                                 "skos:definition": str(g.value(subj, SKOS.definition) or ""),
                                 "qudt:hasUnit": {"@id": unit_uri},
-                                "mds:hasStudyStage": str(g.value(subj, MDS.hasStudyStage) or "")
+                                "mds:hasStudyStage": str(
+                                    g.value(subj, MDS.hasStudyStage) or g.value(subj, LEGACY_MDS.hasStudyStage) or ""
+                                )
                             }
 
                         else:
@@ -1703,7 +1704,7 @@ class MatDatSciDf:
                         
                         for s, p, o in g:
                             # Skip standard metadata properties handled above
-                            if p in (SKOS.altLabel, QUDT.value, QUDT.hasUnit, RDF.type, SKOS.definition, MDS.hasStudyStage):
+                            if p in (SKOS.altLabel, QUDT.value, QUDT.hasUnit, RDF.type, SKOS.definition, MDS.hasStudyStage, LEGACY_MDS.hasStudyStage):
                                 continue
 
                             # Object Property: Subject and Object both map to known columns
@@ -1866,7 +1867,7 @@ class MatDatSciDf:
                          data_relations_dict: Optional[dict] = None,
                          df_name: str = "Imported_JSONLD_Data",
                          ontology_graph: Optional[Graph] = None,
-                         base_uri: str = "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#/"):
+                         base_uri: str = str(MDS)):
         """Factory method to reconstruct a MatDatSciDf instance from in-memory JSON-LD payloads.
 
         Stages an in-memory collection of JSON-LD dictionaries or JSON-LD serialized strings
@@ -1888,7 +1889,7 @@ class MatDatSciDf:
             ontology_graph (rdflib.Graph, optional): Reference RDF graph used to resolve 
                 labels and CURIEs during schema validation. Defaults to None.
             base_uri (str, optional): Base URI used for semantic subject identification. 
-                Defaults to "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#".
+                Defaults to "https://w3id.org/mds#".
 
         Returns:
             MatDatSciDf: A fully initialized and validated MatDatSciDf instance containing 

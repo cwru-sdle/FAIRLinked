@@ -1,4 +1,5 @@
-from rdflib import Graph, RDFS, Namespace
+from rdflib import Graph, RDFS
+from FAIRLinked.namespaces import MDS
 from FAIRLinked.InterfaceMDS.load_mds_ontology import load_mds_ontology_graph
 from .domain_subdomain_viewer import build_dynamic_dsm
 
@@ -21,8 +22,6 @@ def term_search_general(mds_ontology_graph=None, query_term=None, search_types=N
     """
     if ttl_extr and ttl_path is None:
         raise ValueError("A file path must be provided via ttl_path to save the results when ttl_extr is enabled.")
-
-    MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
 
     # Load ontology if not passed
     if mds_ontology_graph is None:

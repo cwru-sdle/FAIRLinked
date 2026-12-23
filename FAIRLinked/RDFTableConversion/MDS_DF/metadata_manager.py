@@ -6,6 +6,8 @@ from rdflib import Graph, URIRef, Literal, Namespace
 from rdflib.namespace import RDF, SKOS
 from typing import Optional
 
+from FAIRLinked.namespaces import MDS
+
 #### METADATA OBJECT ####
 
 class Metadata:
@@ -51,7 +53,7 @@ class Metadata:
             self.unmatched_log = unmatched_log if unmatched_log is not None else []
             self.template_graph = Graph()
             self.template_graph.parse(data=json.dumps(metadata_template), format="json-ld")
-            self.MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
+            self.MDS = MDS
             self.QUDT = Namespace("http://qudt.org/schema/qudt/")
             self.UNIT = Namespace("https://qudt.org/vocab/unit/")
             self.template_graph.bind("unit", self.UNIT)

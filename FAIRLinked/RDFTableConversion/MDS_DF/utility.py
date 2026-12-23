@@ -5,6 +5,7 @@ from pyld import jsonld
 from rdflib import Graph, URIRef, Namespace
 from rdflib.namespace import RDF, OWL, RDFS, DCTERMS, SKOS
 from urllib.parse import quote, urlparse
+from FAIRLinked.namespaces import MDS
 from ... import helper_data as helper_data
 import hashlib
 import requests
@@ -215,7 +216,7 @@ def write_license_triple(
         ```json
         {
           "@context": {
-            "mds": "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#",
+            "mds": "https://w3id.org/mds#",
             "dcterms": "http://purl.org/dc/terms/"
           },
           "@id": "mds:LinkedData.license_manifest",
@@ -253,12 +254,12 @@ def write_license_triple(
 
     # Create RDF graph
     g = Graph()
-    MDS = Namespace(base_uri)
+    instance_namespace = Namespace(base_uri)
     g.bind("mds", MDS)
     g.bind("dcterms", DCTERMS)
 
     instance_id = quote(str(linked_data_id), safe="._-") or "license_manifest"
-    linked_data_uri = MDS[f"LinkedData.{instance_id}"]
+    linked_data_uri = instance_namespace[f"LinkedData.{instance_id}"]
     g.add((linked_data_uri, RDF.type, MDS.LinkedData))
     g.add((linked_data_uri, DCTERMS.license, URIRef(license_uri)))
 
@@ -330,7 +331,6 @@ def extract_terms_from_ontology(ontology_graph):
     Returns:
         list[dict]: A list of dictionaries containing term IRIs, original labels, and normalized labels.
     """
-    MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
     
     terms = []
     class_subjects = set(ontology_graph.subjects(RDF.type, OWL.Class))
