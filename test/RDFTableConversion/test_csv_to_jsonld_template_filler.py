@@ -149,7 +149,7 @@ def test_extract_data_with_properties_all_keys(
 def test_extract_data_with_license(test_template, sample_csv, tmp_path, license_input, expected_uri):
     output_dir = tmp_path / "output"
     output_dir.mkdir()
-    base_uri = "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#"
+    base_uri = "https://w3id.org/mds#"
     ontology_graph = Graph()
     ontology_graph.add((URIRef(f"{base_uri}LinkedData"), RDF.type, OWL.Class))
 

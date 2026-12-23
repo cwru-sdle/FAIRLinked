@@ -1,5 +1,7 @@
 import re
 
+from FAIRLinked.namespaces import MDS
+
 NAMESPACE_MAP = {
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
@@ -14,7 +16,7 @@ NAMESPACE_MAP = {
     "interval": "http://reference.data.gov.uk/def/intervals/",
     "qb": "http://purl.org/linked-data/cube#",
     "qudt": "http://qudt.org/2.1/vocab/unit",
-    "mds": "https://cwrusdle.bitbucket.io/mds#",
+    "mds": str(MDS),
     "sdmx-concept": "http://purl.org/linked-data/sdmx/2009/concept#",
     "sdmx-dimension": "http://purl.org/linked-data/sdmx/2009/dimension#",
     "sdmx-attribute": "http://purl.org/linked-data/sdmx/2009/attribute#",

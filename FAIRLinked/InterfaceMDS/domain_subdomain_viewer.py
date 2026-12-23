@@ -1,11 +1,11 @@
 import rdflib
 from rdflib import Graph, SKOS, RDF, RDFS, OWL, DCAT, DCTERMS, Namespace, Literal, URIRef
+from FAIRLinked.namespaces import MDS
 import FAIRLinked.InterfaceMDS.load_mds_ontology
 from FAIRLinked.InterfaceMDS.load_mds_ontology import load_mds_ontology_graph
 import os
 
 
-MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
 MDSDOM = Namespace("https://cwrusdle.bitbucket.io/mdsdom/")
 
 def domain_subdomain_viewer():

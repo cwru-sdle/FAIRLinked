@@ -3,8 +3,9 @@ import json
 import re
 import os
 import warnings
-from rdflib import Graph, Namespace, URIRef
+from rdflib import Graph, URIRef
 from rdflib.namespace import RDF, RDFS, OWL, SKOS
+from FAIRLinked.namespaces import MDS
 from ..InterfaceMDS.load_mds_ontology import load_mds_ontology_graph
 import requests
 from .MDS_DF.main import MatDatSciDf
@@ -38,7 +39,6 @@ def extract_terms_from_ontology(ontology_graph):
     Returns:
         list[dict]: A list of dictionaries containing term IRIs, original labels, and normalized labels.
     """
-    MDS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
     
     terms = []
     class_subjects = set(ontology_graph.subjects(RDF.type, OWL.Class))

@@ -6,6 +6,7 @@ import pandas as pd
 from rdflib import Graph, URIRef, Namespace
 from rdflib.namespace import RDF, OWL, RDFS, DCTERMS
 from urllib.parse import quote, urlparse
+from FAIRLinked.namespaces import MDS
 from ..InterfaceMDS.load_mds_ontology import load_mds_ontology_graph
 from .. import helper_data as helper_data
 import hashlib
@@ -48,7 +49,7 @@ def extract_data_from_csv(
     id_cols=None,                 # optional
     prop_column_pair_dict=None,   # optional
     ontology_graph=None,          # optional
-    base_uri="https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#",
+    base_uri=str(MDS),
     license=None #optional
 ):
     #raise Exception("called exeception")
@@ -259,7 +260,7 @@ def write_license_triple(
         ```json
         {
           "@context": {
-            "mds": "https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#",
+            "mds": "https://w3id.org/mds#",
             "dcterms": "http://purl.org/dc/terms/"
           },
           "@id": "mds:LinkedData.license_manifest",
@@ -297,12 +298,12 @@ def write_license_triple(
 
     # Create RDF graph
     g = Graph()
-    MDS = Namespace(base_uri)
+    instance_namespace = Namespace(base_uri)
     g.bind("mds", MDS)
     g.bind("dcterms", DCTERMS)
 
     instance_id = quote(str(linked_data_id), safe="._-") or "license_manifest"
-    linked_data_uri = MDS[f"LinkedData.{instance_id}"]
+    linked_data_uri = instance_namespace[f"LinkedData.{instance_id}"]
     g.add((linked_data_uri, RDF.type, MDS.LinkedData))
     g.add((linked_data_uri, DCTERMS.license, URIRef(license_uri)))
 
@@ -333,7 +334,7 @@ def extract_from_folder(
     output_base_folder, 
     prop_column_pair_dict=None, 
     ontology_graph=None,
-    base_uri="https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#",
+    base_uri=str(MDS),
     license=None
     ):
     """
@@ -370,7 +371,7 @@ def extract_from_folder(
         Required only if `prop_column_pair_dict` is given.
 
     base_uri : str, optional
-        Base URI used to construct RDF subject and object URIs. Defaults to the CWRU MDS base.
+        Base URI used to construct RDF subject and object URIs. Defaults to the MDS namespace.
 
     Returns
     -------

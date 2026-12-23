@@ -32,7 +32,7 @@ from rdflib.namespace import RDF, RDFS, OWL, DCTERMS, SKOS
 # ---------------------------------------------------------------------------
 
 MDS_NS  = Namespace("https://cwrusdle.bitbucket.io/mds/")
-MDS_CURRENT_NS = Namespace("https://cwrusdle.bitbucket.io/files/MDS_Onto/index-en.html#")
+MDS_CURRENT_NS = Namespace("https://w3id.org/mds#")
 QUDT_NS = Namespace("http://qudt.org/schema/qudt/")
 
 BASE_CONTEXT = {
@@ -689,6 +689,36 @@ class TestSerializeRow:
         reading_nodes = list(graph.subjects(SKOS.altLabel, Literal("Reading")))
         assert len(reading_nodes) == 1
         assert list(graph.triples((None, MDS_NS.measuredBy, reading_nodes[0])))
+
+    @pytest.mark.parametrize("instance_base", [None, "https://example.org/records/"])
+    def test_reaction_row_retains_published_mds_types(self, tmp_path, capsys, instance_base):
+        mds = Namespace("https://w3id.org/mds#")
+        columns = ["Dataset", "AnalyticalTechnique", "AnalyticalResult", "Company", "ChemicalReaction"]
+        ontology = Graph()
+        for name in [*columns, "LinkedData"]:
+            ontology.add((mds[name], RDF.type, OWL.Class))
+        row_key = "rx000006563"
+        df = pd.DataFrame([
+            [f"mds:{name}" for name in columns], [None] * len(columns), [None] * len(columns),
+            [row_key, "technique", "result", "company", "reaction"],
+        ], columns=columns)
+        options = {"base_uri": instance_base} if instance_base else {}
+        table = MatDatSciDf(df, metadata_rows=True, ontology_graph=ontology, **options)
+        table.serialize_row(str(tmp_path), row_key_cols=["Dataset"], license="CC0-1.0")
+
+        output = next(tmp_path.glob(f"{row_key}-*.jsonld"))
+        graph = Graph().parse(output, format="json-ld")
+        assert json.loads(output.read_text())["@context"]["mds"] == str(mds)
+        for name in columns:
+            subject, = graph.subjects(SKOS.altLabel, Literal(name))
+            assert set(graph.objects(subject, RDF.type)) == {mds[name]}
+
+        file_id = Namespace(instance_base or str(mds))[f"LinkedData.{output.name}"]
+        manifest = Graph().parse(tmp_path / "dataset_license.jsonld", format="json-ld")
+        assert set(graph.objects(file_id, RDF.type)) == {mds.LinkedData}
+        manifest_subject, = manifest.subjects(DCTERMS.license, None)
+        assert set(manifest.objects(manifest_subject, RDF.type)) == {mds.LinkedData}
+        assert "not in reference ontology" not in capsys.readouterr().out
 
     def test_graph_contains_one_linked_data_license(self, tmp_path):
         m = make_mdsdf(cols=["Temperature", "Pressure"], rows=1)
