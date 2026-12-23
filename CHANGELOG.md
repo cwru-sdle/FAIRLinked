@@ -1,3 +1,9 @@
+# 0.3.3.23
+
+Use `https://w3id.org/mds#` for MDS vocabulary terms so serialized rows retain
+their declared ontology classes. Files use `mds:LinkedData` as their type
+even when a custom base URI is supplied for instance identifiers.
+
 # 0.3.3.22
 
 Remove generated RDF nodes for columns serialized exclusively as datatype-
